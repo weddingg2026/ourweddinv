@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>حفل زفاف عبدالرحمن &amp; إسراء</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8d5a3;
+      --gold-dark: #8b6914;
+      --cream: #fdf8f0;
+      --dark: #0d0b06;
+      --rose: #c4788a;
+    }
+    body {
+      background: var(--dark);
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    #particles-canvas {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+    .page {
+      position: relative; z-index: 1;
+      max-width: 780px; margin: 0 auto; padding: 20px;
+    }
+    .card {
+      background: linear-gradient(160deg, #1e1508 0%, #0d0b06 40%, #1a1208 100%);
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 4px;
+      position: relative; overflow: hidden;
+      box-shadow: 0 0 80px rgba(201,168,76,0.12), 0 0 200px rgba(0,0,0,0.8);
+    }
+    /* corner ornaments */
+    .corner { position: absolute; width: 90px; height: 90px; }
+    .corner svg { width: 100%; height: 100%; }
+    .corner.tl { top: 10px; left: 10px; }
+    .corner.tr { top: 10px; right: 10px; transform: scaleX(-1); }
+    .corner.bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
+    .corner.br { bottom: 10px; right: 10px; transform: scale(-1,-1); }
+    /* inner border */
+    .inner-border {
+      margin: 50px 30px 30px;
+      border: 1px solid rgba(201,168,76,0.2);
+      padding: 40px 30px 50px;
+      position: relative;
+    }
+    /* divider */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 22px auto; width: fit-content;
+    }
+    .divider-line {
+      width: 80px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .divider-diamond {
+      width: 8px; height: 8px;
+      background: var(--gold);
+      transform: rotate(45deg);
+    }
+    /* bismillah */
+    .bismillah {
+      text-align: center; margin-bottom: 10px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem; color: var(--gold-light);
+      letter-spacing: 2px; opacity: 0.85;
+    }
+    /* top label */
+    .top-label {
+      text-align: center;
+      font-size: 0.72rem; letter-spacing: 5px;
+      color: var(--gold); text-transform: uppercase;
+      margin-bottom: 18px; opacity: 0.8;
+    }
+    /* names */
+    .names-wrap { text-align: center; margin: 10px 0 6px; }
+    .name-en {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 7vw, 4rem);
+      color: var(--gold-light);
+      line-height: 1.1;
+      text-shadow: 0 0 40px rgba(201,168,76,0.4);
+    }
+    .name-en.bride { font-style: italic; }
+    .ampersand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      color: var(--gold);
+      display: block; line-height: 1;
+      text-shadow: 0 0 30px rgba(201,168,76,0.5);
+    }
+    .name-ar {
+      font-family: 'Cairo', sans-serif;
+      font-size: clamp(1rem, 3vw, 1.3rem);
+      color: rgba(232,213,163,0.6);
+      font-weight: 300; margin-top: 4px;
+    }
+    /* invitation text */
+    .invite-text {
+      text-align: center;
+      color: rgba(232,213,163,0.75);
+      font-size: 0.95rem; font-weight: 300;
+      line-height: 1.9; margin: 8px 0;
+    }
+    .invite-text strong { color: var(--gold-light); font-weight: 600; }
+    /* date block */
+    .date-block {
+      display: flex; justify-content: center; align-items: center;
+      gap: 0; margin: 28px auto; width: fit-content;
+    }
+    .date-cell {
+      text-align: center; padding: 18px 28px;
+      border: 1px solid rgba(201,168,76,0.25);
+      position: relative;
+    }
+    .date-cell:not(:last-child) { border-right: none; }
+    .date-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.6rem; color: var(--gold);
+      line-height: 1;
+      text-shadow: 0 0 20px rgba(201,168,76,0.5);
+    }
+    .date-lbl {
+      font-size: 0.65rem; letter-spacing: 3px;
+      color: rgba(201,168,76,0.6); text-transform: uppercase;
+      margin-top: 4px;
+    }
+    /* countdown */
+    .countdown-wrap { text-align: center; margin: 10px 0 28px; }
+    .countdown-title {
+      font-size: 0.7rem; letter-spacing: 4px;
+      color: rgba(201,168,76,0.5); text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .countdown {
+      display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
+    }
+    .cd-item { text-align: center; min-width: 60px; }
+    .cd-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; color: var(--gold-light);
+      display: block; line-height: 1;
+      text-shadow: 0 0 15px rgba(201,168,76,0.4);
+    }
+    .cd-lbl {
+      font-size: 0.6rem; letter-spacing: 2px;
+      color: rgba(201,168,76,0.5); text-transform: uppercase;
+      margin-top: 4px;
+    }
+    /* location */
+    .location-wrap { text-align: center; margin: 10px 0 28px; }
+    .location-icon { font-size: 1.4rem; margin-bottom: 8px; }
+    .location-title {
+      font-size: 0.7rem; letter-spacing: 4px;
+      color: rgba(201,168,76,0.5); text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .map-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 32px;
+      border: 1px solid rgba(201,168,76,0.4);
+      color: var(--gold-light);
+      text-decoration: none;
+      font-size: 0.85rem; letter-spacing: 2px;
+      transition: all 0.4s ease;
+      position: relative; overflow: hidden;
+      background: rgba(201,168,76,0.05);
+    }
+    .map-btn::before {
+      content: ''; position: absolute;
+      inset: 0; background: rgba(201,168,76,0.1);
+      transform: translateX(-100%);
+      transition: transform 0.4s ease;
+    }
+    .map-btn:hover::before { transform: translateX(0); }
+    .map-btn:hover { border-color: var(--gold); color: var(--gold); }
+    /* footer */
+    .footer {
+      text-align: center; margin-top: 30px;
+      font-size: 0.7rem; letter-spacing: 3px;
+      color: rgba(201,168,76,0.3); text-transform: uppercase;
+    }
+    /* animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0%,100% { opacity: 0.6; } 50% { opacity: 1; }
+    }
+    .anim { opacity: 0; animation: fadeUp 1s ease forwards; }
+    .a1 { animation-delay: 0.2s; }
+    .a2 { animation-delay: 0.5s; }
+    .a3 { animation-delay: 0.8s; }
+    .a4 { animation-delay: 1.1s; }
+    .a5 { animation-delay: 1.4s; }
+    .a6 { animation-delay: 1.7s; }
+    .a7 { animation-delay: 2.0s; }
+    .name-en { animation: shimmer 4s ease-in-out infinite; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      .page { padding: 10px; }
+
+      .corner { width: 60px; height: 60px; }
+      .corner.tl { top: 6px; left: 6px; }
+      .corner.tr { top: 6px; right: 6px; }
+      .corner.bl { bottom: 6px; left: 6px; }
+      .corner.br { bottom: 6px; right: 6px; }
+
+      .inner-border {
+        margin: 36px 12px 16px;
+        padding: 24px 14px 32px;
+      }
+
+      .bismillah { font-size: 0.95rem; }
+
+      .top-label { font-size: 0.6rem; letter-spacing: 3px; }
+
+      .name-en { font-size: clamp(1.8rem, 10vw, 2.6rem); }
+      .ampersand { font-size: clamp(1.6rem, 8vw, 2.4rem); }
+      .name-ar { font-size: clamp(0.85rem, 4vw, 1rem); }
+
+      .invite-text { font-size: 0.85rem; line-height: 1.8; }
+
+      .date-block { flex-direction: row; gap: 0; }
+      .date-cell { padding: 12px 16px; }
+      .date-num { font-size: 1.8rem; }
+      .date-lbl { font-size: 0.55rem; letter-spacing: 1px; }
+
+      .divider-line { width: 50px; }
+
+      .countdown { gap: 10px; }
+      .cd-item { min-width: 48px; }
+      .cd-num { font-size: 1.5rem; }
+      .cd-lbl { font-size: 0.55rem; }
+
+      .map-btn { padding: 12px 20px; font-size: 0.8rem; letter-spacing: 1px; }
+
+      .footer { font-size: 0.6rem; letter-spacing: 2px; }
+    }
+
+    @media (max-width: 380px) {
+      .date-cell { padding: 10px 10px; }
+      .date-num { font-size: 1.5rem; }
+      .countdown { gap: 6px; }
+      .cd-item { min-width: 40px; }
+      .cd-num { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+<canvas id="particles-canvas"></canvas>
+<div class="page">
+  <div class="card">
+
+    <!-- Corner Ornaments -->
+    <div class="corner tl">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 5 L5 45 M5 5 L45 5" stroke="#c9a84c" stroke-width="1.5" opacity="0.7"/>
+        <path d="M5 5 L5 25 M5 5 L25 5" stroke="#c9a84c" stroke-width="0.8" opacity="0.4"/>
+        <circle cx="5" cy="5" r="3" fill="#c9a84c" opacity="0.8"/>
+        <path d="M15 5 Q30 20 5 35" stroke="#c9a84c" stroke-width="0.6" fill="none" opacity="0.3"/>
+        <path d="M5 15 Q20 30 35 5" stroke="#c9a84c" stroke-width="0.6" fill="none" opacity="0.3"/>
+        <circle cx="45" cy="5" r="1.5" fill="#c9a84c" opacity="0.5"/>
+        <circle cx="5" cy="45" r="1.5" fill="#c9a84c" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="corner tr">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 5 L5 45 M5 5 L45 5" stroke="#c9a84c" stroke-width="1.5" opacity="0.7"/>
+        <path d="M5 5 L5 25 M5 5 L25 5" stroke="#c9a84c" stroke-width="0.8" opacity="0.4"/>
+        <circle cx="5" cy="5" r="3" fill="#c9a84c" opacity="0.8"/>
+        <path d="M15 5 Q30 20 5 35" stroke="#c9a84c" stroke-width="0.6" fill="none" opacity="0.3"/>
+        <path d="M5 15 Q20 30 35 5" stroke="#c9a84c" stroke-width="0.6" fill="none" opacity="0.3"/>
+        <circle cx="45" cy="5" r="1.5" fill="#c9a84c" opacity="0.5"/>
+        <circle cx="5" cy="45" r="1.5" fill="#c9a84c" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="corner bl">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 5 L5 45 M5 5 L45 5" stroke="#c9a84c" stroke-width="1.5" opacity="0.7"/>
+        <path d="M5 5 L5 25 M5 5 L25 5" stroke="#c9a84c" stroke-width="0.8" opacity="0.4"/>
+        <circle cx="5" cy="5" r="3" fill="#c9a84c" opacity="0.8"/>
+        <circle cx="45" cy="5" r="1.5" fill="#c9a84c" opacity="0.5"/>
+        <circle cx="5" cy="45" r="1.5" fill="#c9a84c" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="corner br">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 5 L5 45 M5 5 L45 5" stroke="#c9a84c" stroke-width="1.5" opacity="0.7"/>
+        <path d="M5 5 L5 25 M5 5 L25 5" stroke="#c9a84c" stroke-width="0.8" opacity="0.4"/>
+        <circle cx="5" cy="5" r="3" fill="#c9a84c" opacity="0.8"/>
+        <circle cx="45" cy="5" r="1.5" fill="#c9a84c" opacity="0.5"/>
+        <circle cx="5" cy="45" r="1.5" fill="#c9a84c" opacity="0.5"/>
+      </svg>
+    </div>
+
+    <div class="inner-border">
+
+      <!-- Bismillah -->
+      <div class="bismillah anim a1">﷽</div>
+
+      <div class="divider anim a1">
+        <div class="divider-line"></div>
+        <div class="divider-diamond"></div>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- Top Label -->
+      <p class="top-label anim a1">Wedding Invitation</p>
+
+      <!-- Names -->
+      <div class="names-wrap anim a2">
+        <div class="name-en groom">Abdelrahman</div>
+        <span class="ampersand">&amp;</span>
+        <div class="name-en bride">Esraa</div>
+        <div class="name-ar">عبدالرحمن &amp; إسراء</div>
+      </div>
+
+      <div class="divider anim a2">
+        <div class="divider-line"></div>
+        <div class="divider-diamond"></div>
+        <div class="divider-diamond" style="margin-right:-4px;opacity:0.4;transform:rotate(45deg) scale(0.6)"></div>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- Invite Text -->
+      <p class="invite-text anim a3">
+        يسعدنا أن نتشرف بدعوتكم الكريمة<br/>
+        لحضور حفل زفافنا السعيد<br/>
+        <strong>نسأل الله أن يجمعنا على خير وبركة</strong>
+      </p>
+
+      <div class="divider anim a3">
+        <div class="divider-line"></div>
+        <div class="divider-diamond"></div>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- Date Block -->
+      <div class="date-block anim a4">
+        <div class="date-cell">
+          <div class="date-num">16</div>
+          <div class="date-lbl">اليوم</div>
+        </div>
+        <div class="date-cell">
+          <div class="date-num">06</div>
+          <div class="date-lbl">الشهر</div>
+        </div>
+        <div class="date-cell">
+          <div class="date-num">2026</div>
+          <div class="date-lbl">السنة</div>
+        </div>
+      </div>
+
+      <p class="invite-text anim a4" style="font-size:0.85rem; margin-top:-10px;">
+        الثلاثاء ١٦ يونيو ٢٠٢٦
+      </p>
+
+      <p class="invite-text anim a4" style="margin-top:6px;">
+        🕖 &nbsp;من الساعة <strong>٧ مساءً</strong> حتى <strong>١١ مساءً</strong>
+      </p>
+
+      <div class="divider anim a4">
+        <div class="divider-line"></div>
+        <div class="divider-diamond"></div>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- Countdown -->
+      <div class="countdown-wrap anim a5">
+        <p class="countdown-title">العد التنازلي للحفل</p>
+        <div class="countdown">
+          <div class="cd-item"><span class="cd-num" id="cd-days">--</span><span class="cd-lbl">يوم</span></div>
+          <div class="cd-item"><span class="cd-num" id="cd-hours">--</span><span class="cd-lbl">ساعة</span></div>
+          <div class="cd-item"><span class="cd-num" id="cd-mins">--</span><span class="cd-lbl">دقيقة</span></div>
+          <div class="cd-item"><span class="cd-num" id="cd-secs">--</span><span class="cd-lbl">ثانية</span></div>
+        </div>
+      </div>
+
+      <div class="divider anim a5">
+        <div class="divider-line"></div>
+        <div class="divider-diamond"></div>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- Location -->
+      <div class="location-wrap anim a6">
+        <p class="location-title">مكان الحفل</p>
+        <div class="location-icon">📍</div>
+        <p style="font-family:'Playfair Display',serif; font-size:1.6rem; color:var(--gold-light); letter-spacing:3px; margin-bottom:16px; text-shadow: 0 0 20px rgba(201,168,76,0.4);">قاعة سيليا</p>
+        <a class="map-btn" href="https://maps.google.com/?q=29.961792,31.176670" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+            <circle cx="12" cy="9" r="2.5"/>
+          </svg>
+          افتح الخريطة
+        </a>
+      </div>
+
+      <div class="divider anim a6">
+        <div class="divider-line"></div>
+        <div class="divider-diamond"></div>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer anim a7">
+        <p>نتطلع لرؤيتكم في هذه الليلة المميزة</p>
+        <p style="margin-top:8px; font-size:0.6rem; opacity:0.5;">Abdelrahman &amp; Esraa · 16 · 06 · 2026</p>
+      </div>
+
+    </div><!-- /inner-border -->
+  </div><!-- /card -->
+</div><!-- /page -->
+
+<script>
+  // ===== PARTICLES =====
+  (function(){
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+
+    function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+
+    function rand(a,b){ return Math.random()*(b-a)+a; }
+
+    class Particle {
+      constructor(){
+        this.reset();
+        this.y = rand(0, H);
+      }
+      reset(){
+        this.x = rand(0, W);
+        this.y = H + 10;
+        this.size = rand(0.5, 2.5);
+        this.speed = rand(0.3, 1.2);
+        this.opacity = rand(0.2, 0.8);
+        this.drift = rand(-0.3, 0.3);
+        this.gold = Math.random() > 0.5;
+      }
+      update(){
+        this.y -= this.speed;
+        this.x += this.drift;
+        this.opacity -= 0.002;
+        if(this.y < -10 || this.opacity <= 0) this.reset();
+      }
+      draw(){
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, this.opacity);
+        ctx.fillStyle = this.gold ? '#c9a84c' : '#e8d5a3';
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = this.gold ? '#c9a84c' : '#fff';
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    for(let i=0;i<120;i++) particles.push(new Particle());
+
+    function loop(){
+      ctx.clearRect(0,0,W,H);
+      particles.forEach(p=>{ p.update(); p.draw(); });
+      requestAnimationFrame(loop);
+    }
+    loop();
+  })();
+
+  // ===== COUNTDOWN =====
+  (function(){
+    const target = new Date('2026-06-16T20:00:00');
+    function update(){
+      const now = new Date();
+      const diff = target - now;
+      if(diff <= 0){
+        document.getElementById('cd-days').textContent  = '00';
+        document.getElementById('cd-hours').textContent = '00';
+        document.getElementById('cd-mins').textContent  = '00';
+        document.getElementById('cd-secs').textContent  = '00';
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('cd-days').textContent  = String(d).padStart(2,'0');
+      document.getElementById('cd-hours').textContent = String(h).padStart(2,'0');
+      document.getElementById('cd-mins').textContent  = String(m).padStart(2,'0');
+      document.getElementById('cd-secs').textContent  = String(s).padStart(2,'0');
+    }
+    update();
+    setInterval(update, 1000);
+  })();
+</script>
+</body>
+</html>
